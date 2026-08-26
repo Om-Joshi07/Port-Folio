@@ -107,9 +107,9 @@ const PROJECTS = [
     ],
   },
   {
-    title: "RAG Pipeline — Local Demo",
+    title: "RAG Pipeline",
     description:
-      "A local RAG (Retrieval-Augmented Generation) pipeline. PDFs are ingested into a persistent Chroma vector store with Jina embeddings, then a hybrid retriever blends BM25 keyword search with semantic (Chroma) search to answer from source-cited context using a Gemini LLM — wrapped in a clean CLI, FastAPI server, and Streamlit UI.",
+      "A local RAG (Retrieval-Augmented Generation) pipeline. PDFs are ingested into a persistent Chroma vector store with Jina embeddings, then a hybrid retriever blends BM25 keyword search with semantic (Chroma) search to answer from source-cited context using a Gemini LLM, wrapped in a clean CLI, FastAPI server, and Streamlit UI.",
     image: "/FAISSDB.jpg",
     github: "https://github.com/Om-Joshi07/RAG-Pipeline",
     liveDemo: null,
