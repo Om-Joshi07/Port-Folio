@@ -1,0 +1,7 @@
+# Shopping bag with a rising forecast: Online Shoppers
+bag = loft([(-1.05,[(-0.82,-0.42),(0.82,-0.42),(0.82,0.42),(-0.82,0.42)]),(0.65,[(-0.98,-0.46),(0.98,-0.46),(0.98,0.46),(-0.98,0.46)])]) | cut(box(1.75,0.76,0.5,at=(0,0,0.65))) | bevel(sharp,0.045,segs=3) | smooth(40) | mat("green",color=(0.27,0.29,0.32),metallic=1,roughness=0.38)
+loop_f = tube(bezier([(-0.48,-0.42,0.3),(-0.5,-0.5,1.5),(0.5,-0.5,1.5),(0.48,-0.42,0.3)],segs=32),r=0.06) | smooth(50) | mat("yellow",color=(0.86,0.87,0.89),metallic=1,roughness=0.18)
+loop_b = tube(bezier([(-0.48,0.42,0.3),(-0.5,0.5,1.5),(0.5,0.5,1.5),(0.48,0.42,0.3)],segs=32),r=0.06) | smooth(50) | mat("yellow",color=(0.86,0.87,0.89),metallic=1,roughness=0.18)
+bar_1 = box(0.26,0.12,0.3,at=(-0.4,-0.46,-0.55)) | bevel(sharp,0.03,segs=2) | smooth(40) | mat("white",color=(0.62,0.64,0.67),metallic=1,roughness=0.34)
+bar_2 = box(0.26,0.12,0.52,at=(0,-0.46,-0.44)) | bevel(sharp,0.03,segs=2) | smooth(40) | mat("white",color=(0.62,0.64,0.67),metallic=1,roughness=0.34)
+bar_3 = box(0.26,0.12,0.82,at=(0.4,-0.47,-0.29)) | bevel(sharp,0.03,segs=2) | smooth(40) | mat("yellow",color=(0.86,0.87,0.89),metallic=1,roughness=0.18)

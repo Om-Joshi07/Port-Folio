@@ -1,0 +1,112 @@
+.hero {
+  height: 175svh;
+}
+
+.hero-view {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: linear-gradient(#0d1015 0%, #1b2129 22%, #39424c 46%, #4b545f 62%);
+}
+
+/* The name sits behind the canvas, so the peaks cut into it. */
+.hero-name {
+  position: absolute;
+  inset: 12svh 0 auto;
+  text-align: center;
+  font-size: min(22vw, 50svh);
+  word-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #eef1f4;
+}
+
+.hero-name span {
+  display: inline-block;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.hero-canvas.is-ready {
+  opacity: 1;
+}
+
+.hero-copy {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 27rem) auto;
+  gap: 24px 48px;
+  align-items: end;
+  padding: 160px var(--gutter) 44px;
+  background: linear-gradient(transparent, rgb(13 16 21 / 0.9) 55%);
+}
+
+.hero-role {
+  max-width: 11em;
+  font-size: clamp(1.4rem, 2.1vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.hero-desc {
+  color: var(--soft);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 20%, var(--night) 92%);
+  pointer-events: none;
+}
+
+@media (max-width: 1000px) {
+  .hero-copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-bottom: 32px;
+  }
+
+  .hero-role {
+    max-width: none;
+  }
+
+  .hero-desc {
+    max-width: 34rem;
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-name {
+    inset-block-start: 17svh;
+    font-size: 21.8vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: 100svh;
+  }
+}

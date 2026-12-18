@@ -9,7 +9,7 @@ const Footer = () => {
       <div className="container">
         <div className="footer-grid">
           <p className="footer-brand">
-            Om<span>.</span>joshi
+            Om Joshi
           </p>
           <p className="footer-copy">
             &copy; {year} Om Joshi. Crafted with care in Kathmandu.

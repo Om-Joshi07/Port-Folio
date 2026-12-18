@@ -1,18 +1,15 @@
-
-
+import { MotionConfig } from "framer-motion";
 import NavBar from "./components/NavBar/NavBar";
 import Footer from "./components/Footer/Footer";
 import Home from "./components/Home/Home";
 
-
 function App() {
   return (
-    <>
-      <NavBar/>
-      <Home/>
-      <Footer/>
-      
-    </>
+    <MotionConfig reducedMotion="user">
+      <NavBar />
+      <Home />
+      <Footer />
+    </MotionConfig>
   );
 }
 

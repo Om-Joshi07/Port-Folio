@@ -1,0 +1,6 @@
+# First-aid case: Hospital Management System
+case = box(2.3,0.95,1.6) | bevel(all,0.2,segs=5) | smooth(40) | mat("white",color=(0.62,0.64,0.67),metallic=1,roughness=0.34)
+band = box(2.34,0.99,0.09,at=(0,0,0.38)) | bevel(vertical,0.2,segs=5) | smooth(40) | mat("green",color=(0.27,0.29,0.32),metallic=1,roughness=0.38)
+cross = box(0.34,0.16,0.95,at=(0,-0.5,-0.2)) | add(box(0.95,0.16,0.34,at=(0,-0.5,-0.2))) | bevel(sharp,0.035,segs=3) | smooth(40) | mat("green",color=(0.27,0.29,0.32),metallic=1,roughness=0.38)
+handle = tube(bezier([(-0.55,0,0.72),(-0.55,0,1.35),(0.55,0,1.35),(0.55,0,0.72)],segs=32),r=0.095) | smooth(50) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+latch = box(0.24,0.12,0.34,at=[(-0.75,-0.49,0.38),(0.75,-0.49,0.38)]) | bevel(sharp,0.03,segs=2) | smooth(40) | mat("yellow",color=(0.86,0.87,0.89),metallic=1,roughness=0.18)

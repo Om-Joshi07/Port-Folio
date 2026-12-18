@@ -1,0 +1,11 @@
+# Little warm house: Smart Heating Home
+base = cyl(1.35,0.16,segs=64,at=(0,0,-1.0)) | bevel(outer_rim,0.05,segs=3) | smooth(40) | mat("green",color=(0.27,0.29,0.32),metallic=1,roughness=0.38)
+walls = extrude2d([(-0.82,-0.92),(0.82,-0.92),(0.82,0.12),(0,0.85),(-0.82,0.12)],-0.62,0.62) | rot(90,0,0) | bevel(sharp,0.05,segs=3) | smooth(40) | mat("white",color=(0.62,0.64,0.67),metallic=1,roughness=0.34)
+roof = extrude2d([(-1.08,-0.02),(0,0.94),(1.08,-0.02),(1.08,0.22),(0,1.18),(-1.08,0.22)],-0.8,0.8) | rot(90,0,0) | bevel(sharp,0.05,segs=3) | smooth(40) | mat("red",color=(0.11,0.12,0.14),metallic=0.9,roughness=0.32)
+chimney = box(0.28,0.28,0.7,at=(0.55,0.2,0.95)) | bevel(sharp,0.04,segs=2) | smooth(40) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+door = box(0.42,0.1,0.72,at=(-0.34,-0.64,-0.56)) | bevel(sharp,0.03,segs=2) | smooth(40) | mat("blue",color=(0.07,0.08,0.1),metallic=0.8,roughness=0.3)
+knob = sphere(0.045,at=(-0.2,-0.71,-0.56)) | smooth(50) | mat("yellow",color=(0.86,0.87,0.89),metallic=1,roughness=0.18)
+window = box(0.46,0.08,0.46,at=(0.36,-0.63,-0.36)) | bevel(sharp,0.03,segs=2) | smooth(40) | mat("glow",color=(1.0,0.33,0.15),emissive=(1.0,0.30,0.10),roughness=0.4)
+bars = box(0.04,0.1,0.46,at=(0.36,-0.65,-0.36)) | add(box(0.46,0.1,0.04,at=(0.36,-0.65,-0.36))) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+dial = cyl(0.19,0.1,segs=48,axis=y,at=(0,-0.65,0.28)) | bevel(sharp,0.025,segs=2) | smooth(40) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+needle = box(0.035,0.04,0.16,rot=(0,35,0),at=(0.03,-0.71,0.32)) | mat("yellow",color=(0.86,0.87,0.89),metallic=1,roughness=0.18)
