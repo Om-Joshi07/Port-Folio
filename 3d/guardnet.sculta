@@ -1,0 +1,8 @@
+# Locked payment card: GuardNet fraud detection
+card = box(2.4,0.12,1.5,at=(0,0,0.15)) | bevel(all,0.055,segs=4) | smooth(40) | mat("white",color=(0.62,0.64,0.67),metallic=1,roughness=0.34)
+stripe = box(2.41,0.04,0.28,at=(0,-0.055,0.52)) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+chip = box(0.36,0.06,0.28,at=(-0.8,-0.065,0.08)) | bevel(sharp,0.025,segs=2) | smooth(40) | mat("yellow",color=(0.86,0.87,0.89),metallic=1,roughness=0.18)
+digits = box(0.2,0.04,0.07,at=[(-0.88,-0.06,-0.32),(-0.6,-0.06,-0.32),(-0.32,-0.06,-0.32)]) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+lock = box(0.95,0.42,0.78,at=(0.62,-0.42,-0.62)) | bevel(all,0.12,segs=5) | smooth(40) | mat("red",color=(0.11,0.12,0.14),metallic=0.9,roughness=0.32)
+shackle = tube(bezier([(0.34,-0.42,-0.3),(0.34,-0.42,0.5),(0.9,-0.42,0.5),(0.9,-0.42,-0.3)],segs=32),r=0.08) | smooth(50) | mat("yellow",color=(0.86,0.87,0.89),metallic=1,roughness=0.18)
+hole = cyl(0.12,0.08,segs=40,axis=y,at=(0.62,-0.64,-0.56)) | add(box(0.09,0.08,0.26,at=(0.62,-0.64,-0.7))) | smooth(40) | mat("accent",color=(1.0,0.28,0.10),metallic=0,roughness=0.38)

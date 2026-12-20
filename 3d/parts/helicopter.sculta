@@ -1,0 +1,17 @@
+# Rescue helicopter, nose along +x, main rotor hub on the z axis. The main
+# rotor is missing on purpose: the site draws it spinning (ReliefFlight.jsx).
+body = sphere(1,segs=64) | scale(0.62,0.36,0.37) | move(0.12,0,-0.42) | smooth(60) | mat("white",color=(0.62,0.64,0.67),metallic=0.6,roughness=0.34)
+belly = sphere(1,segs=64) | scale(0.56,0.365,0.26) | move(0.08,0,-0.56) | smooth(60) | mat("accent",color=(1.0,0.28,0.10),metallic=0,roughness=0.38)
+glass = sphere(1,segs=64) | scale(0.36,0.33,0.28) | move(0.42,0,-0.35) | smooth(60) | mat("glass",color=(0.03,0.035,0.045),metallic=0.2,roughness=0.1)
+engine = box(0.6,0.3,0.2,at=(-0.06,0,-0.12)) | bevel(all,0.08,segs=4) | smooth(40) | mat("green",color=(0.27,0.29,0.32),metallic=1,roughness=0.38)
+boom = cone(0.17,0.06,1.15,segs=40) | rot(0,-90,0) | move(-0.92,0,-0.33) | smooth(40) | mat("white",color=(0.62,0.64,0.67),metallic=0.6,roughness=0.34)
+fin = extrude2d([(-1.36,-0.36),(-1.62,0.08),(-1.46,0.08),(-1.16,-0.3)],-0.025,0.025) | rot(90,0,0) | mat("accent",color=(1.0,0.28,0.10),metallic=0,roughness=0.38)
+plane = box(0.2,0.62,0.03,at=(-1.18,0,-0.33)) | mat("accent",color=(1.0,0.28,0.10),metallic=0,roughness=0.38)
+tail = cyl(0.2,0.02,segs=48,axis=y,at=(-1.5,-0.06,-0.06)) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+mast = cyl(0.045,0.22,segs=24,at=(0,0,-0.06)) | smooth(40) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+skid_l = tube([(-0.42,-0.32,-0.96),(0.5,-0.32,-0.96),(0.66,-0.32,-0.88)],r=0.032) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+skid_r = tube([(-0.42,0.32,-0.96),(0.5,0.32,-0.96),(0.66,0.32,-0.88)],r=0.032) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+leg_a = tube([(-0.25,-0.32,-0.96),(-0.25,-0.2,-0.62)],r=0.025) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+leg_b = tube([(0.35,-0.32,-0.96),(0.35,-0.2,-0.62)],r=0.025) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+leg_c = tube([(-0.25,0.32,-0.96),(-0.25,0.2,-0.62)],r=0.025) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)
+leg_d = tube([(0.35,0.32,-0.96),(0.35,0.2,-0.62)],r=0.025) | mat("ink",color=(0.03,0.03,0.035),metallic=0,roughness=0.45)

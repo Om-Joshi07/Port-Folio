@@ -1,14 +1,20 @@
-"""Himalayan range for the hero: eroded heightfield plus two baked moonlights.
+"""Volcano for the hero: eroded heightfield, two baked moonlights, lava paths.
 
-Writes public/terrain/height.bin (uint16, GRID x GRID, row 0 = far edge) and
-moon-a.webp / moon-b.webp (lit from the left / right).
+Writes to public/terrain:
+  height.bin     uint16, GRID x GRID, row 0 = far edge
+  moon-a/b.webp  the land lit from the left / right
+  lava.png       LAVA_SIZE units around the vent; R = lava, G = when the front
+                 arrives (0..1), B = the light it throws on nearby rock
+Keep SIZE, GRID, VENT and LAVA_SIZE in step with src/components/Hero/scene.js.
 """
 import os
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 from PIL import Image
 
-N, GRID, SIZE, TOP = 1536, 384, 40.0, 8.0
+N, GRID, SIZE, TOP = 1536, 448, 40.0, 6.4
+VENT = (0.476, 0.40)  # in the gap between the two words of the name
+CONE, CRATER, LAVA_SIZE = 0.150, 0.0185, 12.0
 rng = np.random.default_rng(11)
 
 
@@ -49,10 +55,22 @@ def peak(cx, cy, sx, sy, a):
 
 
 # Summits sit mid-field; the near ground stays low so the camera sees them.
-mask = 0.16 + peak(0.60, 0.40, 0.13, 0.13, 0.95) + peak(0.33, 0.44, 0.12, 0.12, 0.66)
-mask += peak(0.84, 0.46, 0.13, 0.14, 0.62) + peak(0.10, 0.40, 0.14, 0.14, 0.60) + peak(0.47, 0.2, 0.4, 0.1, 0.35)
+mask = 0.16 + peak(0.33, 0.44, 0.12, 0.12, 0.42)
+mask += peak(0.84, 0.46, 0.13, 0.14, 0.46) + peak(0.10, 0.40, 0.14, 0.14, 0.46) + peak(0.47, 0.2, 0.4, 0.1, 0.35)
 h = h * mask + 0.42 * (mask - 0.16) ** 1.5
 h *= 1 - 0.75 * np.clip((yy - 0.62) / 0.3, 0, 1)
+
+# The volcano: a concave cone with radial gullies, blended over the range.
+vx, vy = (xx - 0.125) - VENT[0], yy - VENT[1]
+wob = noise(xx * 14, yy * 14, 80) * 0.010 + noise(xx * 34, yy * 34, 81) * 0.004
+rad = np.hypot(vx, vy) + wob
+ang = np.arctan2(vy, vx)
+gully = 1 - np.abs(noise(np.cos(ang) * 4.5 + 30 + rad * 7, np.sin(ang) * 4.5 + 30, 82)) * 2.4
+gully += 0.5 * (1 - np.abs(noise(np.cos(ang) * 11 + 60 + rad * 12, np.sin(ang) * 11 + 60, 83)) * 2.4)
+t = np.clip(1 - rad / CONE, 0, 1)
+cone = 0.96 * (0.42 * t + 0.58 * t**2.5)
+cone += (gully - 0.8) * 0.045 * np.clip(rad / 0.03, 0, 1) * np.clip(t * 2.2, 0, 1)
+h = np.maximum(h * np.clip(rad / CONE - 0.1, 0.15, 1), cone) + 0.10 * np.minimum(h, cone)
 
 # Droplet erosion, vectorised, on a half-resolution grid.
 M = N // 2
@@ -90,6 +108,13 @@ for _ in range(34):
 delta = gaussian_filter(e - base, 0.7)
 h = h + zoom(delta, 2, order=1) / (M * 0.2)
 h = gaussian_filter(h, 0.6)
+# Open the crater after erosion; the rim sags towards the camera.
+rim = np.median(h[np.abs(rad - CRATER) < 0.0015])
+sag = 0.030 * np.clip(np.sin(ang + 0.35), 0, 1) ** 3 + 0.010 * noise(np.cos(ang) * 3 + 9, np.sin(ang) * 3, 85)
+h = np.minimum(h, rim - sag + np.clip(rad - CRATER, 0, 1) * 0.6)
+bowl = rim - sag - 0.105 * (1 - np.clip(rad / CRATER, 0, 1) ** 3)
+h = np.where(rad < CRATER, np.minimum(h, np.maximum(bowl, rim - 0.085)), h)
+h = gaussian_filter(h, 0.7)
 h = (h - h.min()) / (h.max() - h.min())
 
 H = h * TOP
@@ -119,6 +144,8 @@ ao = (ao / 10) ** 1.3
 grain = noise(xx * 90, yy * 90, 60) * 0.5 + noise(xx * 260, yy * 260, 61) * 0.35
 snow = np.clip((nrm[..., 1] - 0.50 + grain * 0.22 + (h - 0.35) * 0.35) / 0.16, 0, 1)
 snow *= np.clip((h - 0.10 + grain * 0.06) / 0.14, 0, 1)
+# Warm ground near the vent keeps snow off; it lingers in streaks lower down.
+snow *= np.clip((rad - 0.030 + grain * 0.022) / 0.035, 0, 1) * np.where(rad < CONE * 0.8, 0.75, 1)
 albedo = 0.13 + grain * 0.06 + snow * 0.75
 
 os.makedirs("public/terrain", exist_ok=True)
@@ -134,3 +161,40 @@ for name, (lx, ly, lz) in {"moon-a": (-0.80, 0.42, 0.12), "moon-b": (0.80, 0.42,
 idx = np.linspace(0, N - 1, GRID)
 small = map_coordinates(gaussian_filter(h, 1.2), np.meshgrid(idx, idx, indexing="ij"), order=1)
 (np.clip(small, 0, 1) * 65535).astype("<u2").tofile("public/terrain/height.bin")
+
+# Lava: drop tracers on the crater lip and let them run downhill.
+K = 1024
+half = LAVA_SIZE / SIZE / 2
+c = np.linspace(-half, half, K)
+crop = map_coordinates(h, np.meshgrid((VENT[1] + c) * (N - 1), (VENT[0] + c) * (N - 1), indexing="ij"), order=3)
+crop = gaussian_filter(crop, 2.2)
+sy, sx = np.gradient(crop)
+hits, when = np.zeros((K, K)), np.zeros((K, K))
+per = K / (2 * half)
+REACH = 330
+for a, reach, k in [(0.45, 0.62, 500), (1.05, 0.95, 900), (1.45, 0.74, 600), (1.95, 1.0, 900),
+                    (2.6, 0.7, 500), (3.15, 0.5, 300), (-0.1, 0.45, 300)]:
+    aa = a + rng.normal(0, 0.055, k)
+    px = K / 2 + np.cos(aa) * CRATER * 0.95 * per
+    py = K / 2 + np.sin(aa) * CRATER * 0.95 * per
+    dx, dy = np.cos(aa), np.sin(aa)
+    life = reach * REACH * rng.uniform(0.55, 1.0, k)
+    for step in range(REACH):
+        gx = map_coordinates(sx, [py, px], order=1)
+        gy = map_coordinates(sy, [py, px], order=1)
+        ln = np.hypot(gx, gy) + 1e-9
+        dx, dy = dx * 0.72 - gx / ln * 0.4 + rng.normal(0, 0.05, k), dy * 0.72 - gy / ln * 0.4 + rng.normal(0, 0.05, k)
+        ln = np.hypot(dx, dy) + 1e-9
+        px, py = np.clip(px + dx / ln, 2, K - 3), np.clip(py + dy / ln, 2, K - 3)
+        on = life > step
+        at = (py[on].astype(int), px[on].astype(int))
+        np.add.at(hits, at, 1.0)
+        np.add.at(when, at, step / REACH)
+wide = gaussian_filter(hits, 1.6)
+lava = 1 - np.exp(-wide * 0.16)
+far = gaussian_filter(hits, 7) + 1e-6
+arrive = gaussian_filter(when, 7) / far
+light = np.clip(gaussian_filter(lava, 16) * 2.1 + gaussian_filter(lava, 40) * 1.6, 0, 1)
+rgb = np.dstack([lava, np.clip(arrive, 0, 1), light])
+Image.fromarray((rgb * 255).astype(np.uint8)).save("public/terrain/lava.png", optimize=True)
+print("summit", round(float(h[np.abs(rad - CRATER) < 0.002].mean() * TOP), 2), "max", float(h.max()))
