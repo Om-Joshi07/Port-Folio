@@ -22,3 +22,54 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets: keys, passwords, tokens
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*.json
+service-account*.json
+
+# Hosting and AI tool settings tied to my accounts
+.vercel
+.netlify
+.claude
+CLAUDE.local.md
+.mcp.json
+
+# Personal documents (CV, notes, private drafts)
+*.pdf
+*.doc
+*.docx
+private/
+notes/
+
+# Local databases, dumps and backups
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.bak
+*.zip
+
+# Caches and test output
+.cache
+.eslintcache
+.vite
+coverage
+__pycache__/
+*.pyc
+.venv/
+Thumbs.db
+
+# 3D working files (finished images live in public/renders)
+3d/**/*.glb
+3d/**/*.jolt
+3d/**/*.png
