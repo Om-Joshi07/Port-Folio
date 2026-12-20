@@ -20,12 +20,82 @@
 .projects-object {
   position: absolute;
   inset: 9%;
+  display: grid;
+  place-items: center;
+  container-type: size;
 }
 
 .projects-object img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* Helicopters around the GeoRelief pin (ReliefFlight.jsx). */
+.flight {
+  position: relative;
+  isolation: isolate;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+}
+
+.flight img {
+  position: relative;
+  z-index: 1;
+}
+
+.flight-craft {
+  position: absolute;
+  aspect-ratio: 1;
+  will-change: transform, left, top;
+}
+
+.flight-body {
+  width: 100%;
+  height: 100%;
+  background: url("/renders/helicopter.webp") 0 0 / 800% 900%;
+}
+
+/* Main rotor, tipped back to match the camera. */
+.flight-rotor {
+  position: absolute;
+  left: 50%;
+  top: 39.5%;
+  width: 72%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scaleY(0.31);
+}
+
+.flight-rotor span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgb(236 240 244 / 0.95) 0 5deg,
+    rgb(220 226 232 / 0.3) 5deg 40deg,
+    rgb(220 226 232 / 0.07) 90deg 180deg,
+    rgb(236 240 244 / 0.95) 180deg 185deg,
+    rgb(220 226 232 / 0.3) 185deg 220deg,
+    rgb(220 226 232 / 0.07) 270deg
+  );
+  animation: rotor 0.42s linear infinite reverse;
+}
+
+.flight.is-paused .flight-rotor span {
+  animation-play-state: paused;
+}
+
+@keyframes rotor {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-rotor span {
+    animation: none;
+  }
 }
 
 .project {
@@ -65,7 +135,7 @@
   gap: 8px 28px;
 }
 
-.project-links a {
+.project-links > * {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -87,6 +157,20 @@
 
 .project-links a:hover svg {
   transform: translate(2px, -2px);
+}
+
+.project-links .is-private {
+  border-color: transparent;
+  color: var(--soft);
+}
+
+.project-links a.is-private:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.project-links a.is-private:hover svg {
+  transform: none;
 }
 
 .project-shot {
@@ -138,6 +222,11 @@
     padding: 24px;
     border-radius: 6px;
     background: radial-gradient(90% 70% at 50% 38%, #56606b, #252c35 75%);
+  }
+
+  .project-inline .flight {
+    width: min(100%, 300px);
+    margin: 0 auto;
   }
 
   .project-inline img {

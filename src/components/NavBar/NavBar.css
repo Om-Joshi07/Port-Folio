@@ -17,6 +17,21 @@
   padding: 4px 0;
 }
 
+/* Shade behind the links, so they stay readable over bright snow. */
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -36px;
+  z-index: -1;
+  background: linear-gradient(rgb(13 16 21 / 0.85), rgb(13 16 21 / 0.55) 50%, transparent);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.navbar.is-solid::before {
+  opacity: 0;
+}
+
 .navbar.is-solid {
   background: var(--night);
 }

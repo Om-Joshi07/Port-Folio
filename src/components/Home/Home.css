@@ -190,8 +190,10 @@ main {
 
 .contact-form input:focus,
 .contact-form textarea:focus {
-  border-color: var(--accent-deep);
-  outline: 1px solid var(--accent-deep);
+  /* One ring, drawn over the border instead of floating outside it. */
+  border-color: transparent;
+  outline: 2px solid var(--accent-deep);
+  outline-offset: -1px;
 }
 
 .contact-form .btn:hover {

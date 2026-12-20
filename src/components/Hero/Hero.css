@@ -1,5 +1,10 @@
 .hero {
-  height: 175svh;
+  height: 340svh;
+}
+
+/* Nothing to scroll through when the scene cannot run. */
+.hero.is-flat {
+  height: 100svh;
 }
 
 .hero-view {
@@ -11,7 +16,20 @@
   background: linear-gradient(#0d1015 0%, #1b2129 22%, #39424c 46%, #4b545f 62%);
 }
 
-/* The name sits behind the canvas, so the peaks cut into it. */
+/* Sky lit by the crater. */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    62% 58% at 45% 50%,
+    rgb(255 85 38 / 0.5),
+    rgb(190 40 12 / 0.2) 45%,
+    transparent 75%
+  );
+}
+
+/* The name sits behind the canvas, so it can rise from behind the mountain.
+   --heat runs from 1 (molten) to 0 (cooled, with only its foot still lit). */
 .hero-name {
   position: absolute;
   inset: 12svh 0 auto;
@@ -23,10 +41,34 @@
   line-height: 1;
   white-space: nowrap;
   color: #eef1f4;
+  transition: opacity 0.6s ease;
+}
+
+.hero.is-loading .hero-name {
+  opacity: 0;
 }
 
 .hero-name span {
   display: inline-block;
+  padding: 0 0.06em;
+  background: linear-gradient(
+    #f3f4f5 calc(52% - var(--heat) * 75%),
+    #ffb07d calc(74% - var(--heat) * 45%),
+    var(--accent) calc(90% - var(--heat) * 30%)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-hint {
+  position: absolute;
+  inset: 25svh 0 auto;
+  text-align: center;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  pointer-events: none;
 }
 
 .hero-canvas {
@@ -38,7 +80,7 @@
   transition: opacity 1.4s ease;
 }
 
-.hero-canvas.is-ready {
+.hero.is-ready .hero-canvas {
   opacity: 1;
 }
 

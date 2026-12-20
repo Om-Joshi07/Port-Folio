@@ -1,49 +1,55 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import {
+  STILL, climbAt, copyAt, eruptionAt, hintAt, nameAt, veilAt,
+} from "./timeline";
 import "./Hero.css";
 
-const EASE = [0.22, 1, 0.36, 1];
+const visibility = (opacity) => (opacity > 0.01 ? "visible" : "hidden");
 
 const Hero = () => {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
-  const [ready, setReady] = useState(false);
+  // "loading" until the land is drawn; "flat" if WebGL or the files fail.
+  const [status, setStatus] = useState("loading");
   const reduced = useReducedMotion();
+  const still = reduced || status === "flat";
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
-  // Scrolling climbs over the ridge while the name sets behind it.
-  const nameY = useTransform(scrollYProgress, [0, 1], ["0svh", "34svh"]);
+
   // Functions, not ranges: ranges are handed to the browser's native view
-  // timeline, which is offset here and dims the text before any scrolling.
-  const copyOpacity = useTransform(scrollYProgress, (p) =>
-    reduced ? 1 : Math.max(0, 1 - p / 0.35),
+  // timeline, which is offset here and starts effects before any scrolling.
+  const progress = useTransform(scrollYProgress, (p) => (still ? STILL : p));
+  // The name waits behind the mountain, rises, then sinks as we climb over.
+  const nameY = useTransform(progress, (p) =>
+    `${(1 - nameAt(p)) * 56 + climbAt(p) * 60}svh`,
   );
-  const copyVisibility = useTransform(copyOpacity, (o) =>
-    o > 0.01 ? "visible" : "hidden",
-  );
-  const veil = useTransform(scrollYProgress, (p) =>
-    reduced ? 0 : Math.max(0, (p - 0.6) / 0.4),
-  );
+  const heat = useTransform(progress, (p) => 1 - nameAt(p));
+  const glow = useTransform(progress, (p) => 0.12 + eruptionAt(p) * 0.88);
+  const copyOpacity = useTransform(progress, copyAt);
+  const copyVisibility = useTransform(copyOpacity, visibility);
+  const hintOpacity = useTransform(progress, hintAt);
+  const veil = useTransform(progress, veilAt);
 
   useEffect(() => {
     let dispose;
     let cancelled = false;
-    const show = () => !cancelled && setReady(true);
+    const fail = () => !cancelled && setStatus("flat");
     import("./scene")
       .then(({ createScene }) => {
         if (cancelled) return;
         dispose = createScene({
           canvas: canvasRef.current,
-          getProgress: () => (reduced ? 0 : scrollYProgress.get()),
+          getProgress: () => (reduced ? STILL : scrollYProgress.get()),
           reduced,
-          onReady: show,
-          onError: show,
+          onReady: () => !cancelled && setStatus("ready"),
+          onError: fail,
         });
       })
-      .catch(show); // no WebGL: the name and sky still stand on their own
+      .catch(fail);
     return () => {
       cancelled = true;
       dispose?.();
@@ -51,30 +57,28 @@ const Hero = () => {
   }, [reduced, scrollYProgress]);
 
   return (
-    <section className="hero" id="home-grid" ref={sectionRef}>
+    <section className={`hero is-${status}`} id="home-grid" ref={sectionRef}>
       <div className="hero-view">
-        <motion.h1 className="hero-name" style={{ y: reduced ? 0 : nameY }}>
-          <motion.span
-            initial={{ opacity: 0, y: "22%" }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.6, ease: EASE, delay: 0.15 }}
-          >
-            Om Joshi
-          </motion.span>
+        <motion.div className="hero-glow" style={{ opacity: glow }} aria-hidden="true" />
+        <motion.h1 className="hero-name" style={{ y: nameY, "--heat": heat }}>
+          <span>Om Joshi</span>
         </motion.h1>
 
-        <canvas
-          ref={canvasRef}
-          className={`hero-canvas ${ready ? "is-ready" : ""}`}
-          aria-hidden="true"
-        />
+        <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />
 
-        <motion.div className="hero-copy"
+        {!still && (
+          <motion.p className="hero-hint" style={{ opacity: hintOpacity }} aria-hidden="true">
+            Scroll to wake it
+          </motion.p>
+        )}
+
+        <motion.div
+          className="hero-copy"
           style={{ opacity: copyOpacity, visibility: copyVisibility }}
         >
           <p className="hero-role">
-            <span className="accent">AI/ML</span> and <span className="accent">full stack</span>{" "}
-            developer
+            <span className="accent">AI/ML</span> and{" "}
+            <span className="accent">full stack</span> developer
           </p>
           <p className="hero-desc">
             I'm a curious Computer Science student crafting clean, thoughtful

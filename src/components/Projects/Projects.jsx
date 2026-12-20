@@ -1,18 +1,69 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiArrowUpRight } from "react-icons/fi";
+import { FiArrowUpRight, FiLock } from "react-icons/fi";
 import { PROJECTS } from "../../data/content";
+import ReliefFlight from "./ReliefFlight";
 import "./Projects.css";
 
-const Render = ({ project }) => (
-  <img
-    src={`/renders/${project.key}.webp`}
-    alt=""
-    width="960"
-    height="960"
-    loading="lazy"
-  />
-);
+const Render = ({ project }) => {
+  const image = (
+    <img
+      src={`/renders/${project.key}.webp`}
+      alt=""
+      width="960"
+      height="960"
+      loading="lazy"
+    />
+  );
+  return project.key === "georelief" ? <ReliefFlight>{image}</ReliefFlight> : image;
+};
+
+const ProjectLinks = ({ project }) => {
+  const { title, live, github, isPrivate, demo } = project;
+  if (!live && !github && !isPrivate && !demo) return null;
+
+  const repoLabel = (
+    <>
+      {isPrivate ? "Private repo" : "Code"}
+      <span className="sr-only"> for {title}</span>
+    </>
+  );
+
+  return (
+    <div className="project-links">
+      {live && (
+        <a href={live} target="_blank" rel="noopener noreferrer">
+          Live site<span className="sr-only"> for {title}</span>
+          <FiArrowUpRight aria-hidden="true" />
+        </a>
+      )}
+      {github && (
+        <a
+          href={github}
+          className={isPrivate ? "is-private" : undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {isPrivate && <FiLock aria-hidden="true" />}
+          {repoLabel}
+          {!isPrivate && <FiArrowUpRight aria-hidden="true" />}
+        </a>
+      )}
+      {!github && isPrivate && (
+        <span className="is-private">
+          <FiLock aria-hidden="true" />
+          {repoLabel}
+        </span>
+      )}
+      {demo && (
+        <a href={demo.href} target="_blank" rel="noopener noreferrer">
+          {demo.label}
+          <FiArrowUpRight aria-hidden="true" />
+        </a>
+      )}
+    </div>
+  );
+};
 
 const Projects = () => {
   const [active, setActive] = useState(PROJECTS[0]);
@@ -53,18 +104,7 @@ const Projects = () => {
                 <h3>{project.title}</h3>
                 <p>{project.description}</p>
                 <p className="project-stacks">{project.stacks.join(", ")}</p>
-                <div className="project-links">
-                  <a href={project.github} target="_blank" rel="noopener noreferrer">
-                    Code<span className="sr-only"> for {project.title}</span>
-                    <FiArrowUpRight aria-hidden="true" />
-                  </a>
-                  {project.demo && (
-                    <a href={project.demo.href} target="_blank" rel="noopener noreferrer">
-                      {project.demo.label}
-                      <FiArrowUpRight aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
+                <ProjectLinks project={project} />
                 {project.shot && (
                   <img
                     className="project-shot"
